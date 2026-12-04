@@ -4,38 +4,71 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Scrappy · Knowledge Graph interactivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
 <style>
+  @font-face{font-family:"Geist Mono";src:url("fonts/GeistMonoVF.woff") format("woff");font-weight:100 900;font-display:swap}
+  :root{
+    --bg:#ffffff;--surface:#f7f7f7;--ink:#0a0a0a;--muted:#5a5a5a;--label:#6b6b6b;--dim:#9a9a9a;--line:#e4e4e4;--ok:#16a34a;
+    --display:"Space Grotesk",system-ui,sans-serif;
+    --sans:"Inter",-apple-system,system-ui,sans-serif;
+    --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#0a0e17;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#e5e7eb;overflow:hidden}
-  header{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(10,14,23,.92);backdrop-filter:blur(8px);
-    border-bottom:1px solid #1f2937;padding:14px 24px;display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
-  .brand{font-size:20px;font-weight:700;letter-spacing:-.3px}
-  .brand span{color:#6366f1}
-  .stats{display:flex;gap:22px;flex-wrap:wrap}
-  .stat b{color:#a5b4fc;font-size:18px}
-  .stat span{color:#9ca3af;font-size:13px;margin-left:4px}
-  .tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,.15);
-    color:#10b981;border:1px solid rgba(16,185,129,.4)}
-  .graphtop{position:fixed;top:72px;left:0;right:0;bottom:0;z-index:10}
+  html,body{height:100%}
+  body{background:var(--bg);font-family:var(--sans);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.6}
+  ::selection{background:var(--ink);color:#fff}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  a{color:inherit;text-decoration:none}
+
+  header{position:fixed;top:0;left:0;right:0;height:84px;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);padding:0 48px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.03em;display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+  .brand em{font-style:italic;font-weight:400;margin-left:-.02em}
+  .brand small{font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.22em;text-transform:uppercase;color:var(--label)}
+  .stats{display:flex;gap:32px}
+  .stat{display:flex;flex-direction:column;line-height:1.2}
+  .stat b{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:-.02em}
+  .stat span{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--label)}
+  .tag{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:6px 10px;border:1px solid var(--line);
+    border-radius:2px;color:var(--ok);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
+
+  .graphtop{position:fixed;top:84px;left:0;right:0;bottom:44px;z-index:10;background:var(--bg)}
   .graphtop iframe{width:100%;height:100%;border:0;display:block}
-  footer{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,14,23,.85);
-    border-top:1px solid #1f2937;padding:8px 24px;font-size:12.5px;color:#9ca3af;text-align:center}
-  footer a{color:#a5b4fc;text-decoration:none}
-  @media(max-width:640px){
+
+  footer{position:fixed;bottom:0;left:0;right:0;height:44px;z-index:50;background:var(--bg);border-top:1px solid var(--line);
+    padding:0 48px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:12.5px;color:var(--muted)}
+  footer .src{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  footer code{font-family:var(--mono);font-size:11.5px;color:var(--ink)}
+  footer .right{display:flex;align-items:center;gap:18px;flex-shrink:0}
+  footer a.gh{display:inline-flex;align-items:center;gap:8px;color:var(--ink);transition:opacity .2s}
+  footer a.gh:hover{opacity:.6}
+  footer a.gh svg{fill:currentColor}
+  .by{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--label)}
+
+  @media(max-width:900px){
+    header{padding:0 20px}
     .stats{display:none}
-    header{padding:10px 16px}
-    .brand{font-size:17px}
-    .tag{font-size:10px;padding:3px 8px}
-    .graphtop{top:54px}
-    footer{padding:6px 12px;font-size:11px;line-height:1.4}
-    footer code{display:none}
+    footer{padding:0 20px}
+  }
+  @media(max-width:640px){
+    header{height:56px}
+    .brand{font-size:20px}
+    .brand small{display:none}
+    .tag{font-size:9px;padding:5px 8px}
+    .graphtop{top:56px;bottom:40px}
+    footer{height:40px;font-size:11px}
+    footer .src{display:none}
+    footer .right{width:100%;justify-content:space-between}
   }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="brand">Scrappy <span>·</span> knowledge graph</div>
+  <div class="brand"><span>Scrap<em>py</em></span> <small>knowledge graph</small></div>
   <div class="stats">
     <div class="stat"><b>2.304</b><span>nodos</span></div>
     <div class="stat"><b>5.435</b><span>aristas</span></div>
@@ -50,7 +83,11 @@
 </main>
 
 <footer>
-  Grafo del código fuente de <b>Graphify-Labs/graphify</b> (2.304 nodos, navegable) mapeado con <code>graphify . --code-only</code> · haz clic en los nodos para explorar · <a href="https://github.com/DevJhonnTorres/scrappy" target="_blank">Scrappy</a>
+  <div class="src">Grafo del código fuente de <b>Graphify-Labs/graphify</b> (2.304 nodos, navegable) mapeado con <code>graphify . --code-only</code> · haz clic en los nodos para explorar</div>
+  <div class="right">
+    <a class="gh" href="https://github.com/DevJhonnTorres/scrappy" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>Scrappy</a>
+    <span class="by">by Zynex Labs</span>
+  </div>
 </footer>
 
 </body>
